@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-$digest'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>$title</title>
+<style>
+  :root {
+    color-scheme:light dark;
+    --font-size-base:15px;
+    --background:#fff;--foreground:#16253a;--muted:#556579;--border:#d7e0ea;
+    --surface:#eff4fa;--primary:#195bc6;--on-primary:#fff;
+    --viz-series-1:#2d6eda;--viz-series-2:#9353c7;--viz-series-3:#c47917;
+    --viz-series-4:#bd4969;--viz-series-5:#627526;--viz-series-6:#078577;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root {
+      --background:#141a23;--foreground:#e6edf8;--muted:#afbdd1;--border:#364459;
+      --surface:#232f40;--primary:#96bdff;--on-primary:#11223f;
+      --viz-series-1:#82b0ff;--viz-series-2:#c5a2fb;--viz-series-3:#ffc060;
+      --viz-series-4:#f68caa;--viz-series-5:#bdd774;--viz-series-6:#63d9c4;
+    }
+  }
+  * {box-sizing:border-box}
+  body {margin:0;color:var(--foreground);background:var(--background);
+    font:var(--font-size-base)/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+  main {max-width:1500px;margin:auto;padding:clamp(12px,2.4vw,34px)}
+  h2,h3,p {margin:0}
+  h2 {font-size:clamp(1.19rem,2.2vw,1.55rem);line-height:1.4;letter-spacing:.01em}
+  h3 {font-size:1.05em;line-height:1.45}
+  hr {border:0;border-top:1px solid var(--border);margin:.7rem 0}
+  summary,label,button,input {cursor:pointer}
+  button,input,textarea {font:inherit;color:inherit;accent-color:var(--primary)}
+  :focus-visible {outline:2px solid var(--primary);outline-offset:2px}
+  .text-muted {color:var(--muted)}
+  .text-small,.table-sm {font-size:.88em}
+  .text-nowrap {white-space:nowrap}
+  .tabular-nums {font-variant-numeric:tabular-nums}
+  .viz-row,.viz-controls,.form-check,.btn {display:inline-flex;align-items:center;gap:.45em}
+  .viz-row,.viz-controls {flex-wrap:wrap;gap:.45em .55em;min-width:0}
+  .btn {border:1px solid var(--border);background:var(--background);border-radius:1.25em;
+    min-height:2.45em;max-width:100%;padding:.31em .86em;justify-content:center;
+    font-size:.925em;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+  .btn-ghost {border-color:transparent;background:transparent;padding-inline:.63em}
+  .btn:hover:not(:disabled) {background:var(--surface);border-color:var(--primary)}
+  .btn.btn-primary,.btn[aria-pressed="true"] {background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+  .btn.btn-primary:hover:not(:disabled),.btn[aria-pressed="true"]:hover {background:color-mix(in srgb,var(--primary) 90%,var(--foreground))}
+  .btn:disabled {cursor:default;opacity:.5}
+  .btn [data-lucide] {display:block;width:1em;height:1em;background:
+    linear-gradient(currentColor,currentColor) left top,linear-gradient(currentColor,currentColor) right top,
+    linear-gradient(currentColor,currentColor) left bottom,linear-gradient(currentColor,currentColor) right bottom;
+    background-size:40% 40%;background-repeat:no-repeat;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:1.7px}
+  .btn [data-lucide="minimize"] {transform:scale(.7)}
+  .form-check-input {margin:0;width:1.08em;height:1.08em;flex:none}
+  .form-control {display:block;width:100%;margin-top:.35em;padding:.6em;
+    background:var(--surface);border:1px solid var(--border);border-radius:.55em;resize:vertical}
+  .table {width:100%;border-collapse:collapse;text-align:start}
+  th,td {text-align:start;padding:.58em .65em;border-bottom:1px solid var(--border);vertical-align:top}
+  thead {background:var(--surface)}
+  [data-part="background-text"] {max-width:75em;line-height:1.7}
+  [data-part="copy"] {min-width:5em}
+  [aria-label="复制格式"] {column-gap:1em}
+  @media (max-width:560px) {
+    main section[id]>header {padding-inline-end:0!important}
+    section[id][data-screen] .dm-options {min-width:0}
+    [data-screen] [data-part="criteria"] {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;
+      max-width:100%;padding-block:3px;scroll-snap-type:x proximity}
+    [data-screen] [data-part="criteria"] .btn {flex:none;scroll-snap-align:start}
+    [data-screen] .dm-tools .viz-row {gap:.18em}
+  }
+  @media (pointer:coarse) {
+    .btn,.form-check {min-height:44px}
+    .dm-code label {width:100%;justify-content:center}
+    .form-control {font-size:16px}
+  }
+  @media (max-width:500px) {
+    :root {--font-size-base:14px}
+    .viz-row,.viz-controls {gap:.3em}
+    [aria-label="复制格式"] {column-gap:.65em}
+  }
+</style>
+</head>
+<body>
+<main>
+<noscript>请用支持 JavaScript 的浏览器打开这个离线文件。</noscript>
+$fragment
+</main>
+</body>
+</html>

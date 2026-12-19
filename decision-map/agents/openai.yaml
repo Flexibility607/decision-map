@@ -1,0 +1,4 @@
+interface:
+  display_name: "交互式决策导图"
+  short_description: "梳理本轮选项、依据和关系，勾选后复制主对话摘要或侧边详细上下文"
+  default_prompt: "用 $decision-map 整理本轮内容和逻辑，让我勾选、比较并复制选项。"
