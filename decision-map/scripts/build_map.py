@@ -12,7 +12,7 @@ import sys
 sys.dont_write_bytecode = True
 BASE=Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE / "scripts"))
-from validate_data import Invalid, load, need
+from validate_data import Invalid, load, need, warn_titles
 
 def display_data(payload):
     """Accept old inputs without embedding old prompts or proposed actions."""
@@ -38,6 +38,19 @@ def build(payload, *, reader=False):
     template=template.replace("__MAP_DISPLAY_HOST__", "null" if reader else "window.openai")
     template=template.replace("__MAP_BRANCHES__",branches.rstrip()).replace("__MAP_SCREEN__",screen.rstrip())
     raw=json.dumps(display_data(payload), ensure_ascii=False, sort_keys=True, separators=(",",":"), allow_nan=False)
+    assets=BASE/"assets"
+    for key,file in (("MATH","math.js"),("RELATIONS","relations.js")):
+        marker=f"__MAP_{key}__"
+        need(template.count(marker)==1,"template","缺少组件占位符")
+        template=template.replace(marker,(assets/file).read_text(encoding="utf-8").rstrip())
+    engine,styles="var temml=null;",""
+    if any(mark in raw for mark in ("$",r"\\(",r"\\[",r"\\begin{")):
+        vendor=assets/"temml"
+        license_text=(vendor/"LICENSE").read_text(encoding="utf-8")
+        engine="/* Temml 0.14.1\n"+license_text+"*/\n"+(vendor/"temml.min.js").read_text(encoding="utf-8")
+        styles=(vendor/"temml.css").read_text(encoding="utf-8")
+        need("</script" not in engine.lower() and "</style" not in styles.lower(),"template","公式组件格式异常")
+    template=template.replace("__MAP_TEX_ENGINE__",engine).replace("__MAP_TEX_STYLE__",styles)
     # Encode markup-sensitive text as JSON escapes, never as executable markup.
     safe=raw.replace("&",r"\u0026").replace("<",r"\u003c").replace(">",r"\u003e")
     token="dm-"+hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
@@ -68,6 +81,7 @@ def main():
     args=p.parse_args()
     try:
         obj,stats=load(args.input)
+        warn_titles(obj)
         target=args.output
         need(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*\.html',target.name),"output","使用小写英文和连字符命名的 .html 文件")
         need(BASE not in target.resolve().parents,"output","请将输出放在技能目录以外")

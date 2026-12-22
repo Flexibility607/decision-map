@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "key": "series-rlc",
+  "title": "从串联 RLC 回路方程到电容电压传递函数",
+  "root": "串联 RLC 电路",
+  "subtitle": "输入为电源电压，输出为电容电压。先列时域方程，再从分母系数读出自然频率与阻尼比。",
+  "background": "理想电阻、电感、电容串联，参数均为正。取电流 $i$ 流入电容电压 $u_C$ 的正端，输入记作 $u_s$。传递函数按零初始条件定义。",
+  "criteria": ["依据", "适用条件"],
+  "groups": [
+    {
+      "id": "A", "name": "时域建模",
+      "items": [
+        {
+          "id": "A1", "name": "电感电压决定电流斜率",
+          "brief": "扣除电阻和电容的压降，剩余电压决定电流变化率。",
+          "detail": "沿电流方向列回路电压方程，整理出电流变化率。\\[\\begin{aligned}u_s &= Ri+L\\frac{\\mathrm di}{\\mathrm dt}+u_C \\\\ \\frac{\\mathrm di}{\\mathrm dt} &= \\frac{u_s-Ri-u_C}{L}\\end{aligned}\\]",
+          "attributes": {"依据": "基尔霍夫电压定律与电感的伏安关系。", "适用条件": "电感量 $L$ 恒定。"}
+        },
+        {
+          "id": "A2", "name": "电流积分给出电容电压",
+          "brief": "电容电压由初值与流入的净电荷共同决定。",
+          "detail": "由 $i=C\\,\\mathrm du_C/\\mathrm dt$ 积分可得$$u_C(t)=u_C(0)+\\frac{1}{C}\\int_0^t i(\\tau)\\,\\mathrm d\\tau.$$电流为正时，电容电压上升。",
+          "attributes": {"依据": "电荷守恒与 $q=Cu_C$。", "适用条件": "电容量 $C$ 恒定。"}
+        },
+        {
+          "id": "A3", "name": "电流与电压的状态方程",
+          "brief": "以电感电流和电容电压为状态量，将两条一阶方程写成矩阵形式。",
+          "detail": "取 $\\mathbf{x}=[i,\\,u_C]^{\\mathsf T}$，则$$\\dot{\\mathbf{x}}=\\begin{bmatrix}-\\frac{R}{L}&-\\frac{1}{L}\\\\\\frac{1}{C}&0\\end{bmatrix}\\mathbf{x}+\\begin{bmatrix}\\frac{1}{L}\\\\0\\end{bmatrix}u_s.$$首行描述电流，次行描述电容电压。",
+          "attributes": {"依据": "合并两个储能元件的微分方程。", "适用条件": "允许存在初始电流和电容电压。"}
+        }
+      ]
+    },
+    {
+      "id": "B", "name": "传递函数分析",
+      "items": [
+        {
+          "id": "B1", "name": "电容电压呈二阶低通响应",
+          "brief": "消去电流后，电源电压到电容电压的传递函数具有二阶分母。",
+          "detail": "由 \\(I(s)=CsU_C(s)\\) 代入回路方程，得到\\[H(s)=\\frac{U_C(s)}{U_s(s)}=\\frac{1}{LCs^2+RCs+1}.\\]直流增益为 1，频率升高时幅值最终趋于零。",
+          "attributes": {"依据": "对时域方程作拉普拉斯变换。", "适用条件": "$i(0^-)=0$，$u_C(0^-)=0$。"}
+        },
+        {
+          "id": "B2", "name": "电阻增大使阻尼比升高",
+          "brief": "固定电感、电容时，自然频率保持不变，阻尼比与电阻成正比。",
+          "detail": "分母同除以 $LC$，与标准形式 $s^2+2\\zeta\\omega_n s+\\omega_n^2$ 比较。$$\\omega_n=\\frac{1}{\\sqrt{LC}},\\qquad \\zeta=\\frac{R}{2}\\sqrt{\\frac{C}{L}}.$$当 $0<\\zeta<1$ 时，系统欠阻尼。",
+          "attributes": {"依据": "一次项系数满足 $2\\zeta\\omega_n=R/L$。", "适用条件": "比较时保持 $L$ 与 $C$ 不变。"}
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {"from": "A", "to": "B", "label": "拉普拉斯变换"},
+    {"from": "A2", "to": "A3", "label": "求导得第二行"},
+    {"from": "B1", "to": "B2", "label": "比较系数"}
+  ]
+}

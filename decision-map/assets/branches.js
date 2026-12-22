@@ -30,6 +30,11 @@ const branches=(()=>{
     for(const child of n.children)initialize(child,arm||child,level+1);
   }
   initialize(trunk,null,0);
+  const connections=makeRelations(svg);
+  for(const event of ['pointerover','focusin'])tree.addEventListener(event,e=>{
+    connections.focus(nodeHit(e)?.id);
+  });
+  for(const event of ['pointerleave','focusout'])tree.addEventListener(event,()=>connections.focus(''));
   const groupWeight=a=>Math.max(1.7,a.g.all.length);
   // Split from the original sizes so opening a long item never changes its side.
   let split=0,imbalance=Infinity,total=arms.reduce((s,a)=>s+groupWeight(a),0),prefix=0;
@@ -37,7 +42,7 @@ const branches=(()=>{
     prefix+=groupWeight(arms[i-1]);
     if(Math.abs(prefix*2-total)<imbalance){split=i;imbalance=Math.abs(prefix*2-total)}
   }
-  let W=0,H=0,compact=false,fan=false,active=[],extent,frame=0,last=0,trace=null,lit=null;
+  let W=0,H=0,compact=false,fan=false,active=[],extent,contentExtent,frame=0,last=0,trace=null,lit=null;
   let animation=null,cam={x:0,y:0,z:1},flight=null,mapCamera=null,manual=false;
   let minZ=.22,maxZ=3,grid='',gesture=null,suppress=false;
   const touches=new Map();
@@ -56,7 +61,7 @@ const branches=(()=>{
       u.dot.setAttribute('stroke-width',selected?1.15:0);
     }
     // A group count can wrap, so recheck the actual labels after a selection.
-    if(shown&&!saving&&active.some(n=>!n.t&&(n.el.offsetWidth!==n.home.w||n.el.offsetHeight!==n.home.h))){
+    if(shown&&!saving&&(links.length>12||active.some(n=>!n.t&&(n.el.offsetWidth!==n.home.w||n.el.offsetHeight!==n.home.h)))){
       layout({resize:true,instant:true});
     }
   }
@@ -119,7 +124,10 @@ const branches=(()=>{
     at(trunk,0,0);
     let cursor=trunk.home.h/2+28;
     const edge=-W/2+45;
+    let previous=trunk;
     for(const n of active.slice(1)){
+      if(showLinks&&(pairs.has(previous.id+'>'+n.id)||pairs.has(n.id+'>'+previous.id)))cursor+=38;
+      previous=n;
       const indent=Math.min(3,n.level-1)*16;
       at(n,edge+indent+n.home.w/2,cursor+n.home.h/2);
       cursor+=n.home.h+(n.t?8:11);
@@ -155,14 +163,15 @@ const branches=(()=>{
   function arrangeReading(){
     const sheets=[...opened].map(id=>itemUI.get(id));
     const count=columns(),dx=sheets[0].home.w+18;
-    let top=trunk.home.h/2+38;
+    const related=showLinks&&links.some(l=>opened.has(l.from)&&opened.has(l.to));
+    let top=trunk.home.h/2+(related?52:38);
     for(let i=0;i<sheets.length;i+=count){
       const batch=sheets.slice(i,i+count);
       for(const [j,n] of batch.entries()){
         at(n,(j-(count-1)*.5)*dx,top+n.home.h*.5);
         n.preceding=i?sheets[i+j-count]:trunk;
       }
-      top+=Math.max(...batch.map(n=>n.home.h))+22;
+      top+=Math.max(...batch.map(n=>n.home.h))+(related?52:22);
     }
   }
   const hits=(a,b,pad=8)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+pad&&Math.abs(a.y-b.y)<(a.h+b.h)/2+pad;
@@ -220,6 +229,7 @@ const branches=(()=>{
         n.path.setAttribute('opacity',n.t ? .78:.9);
       }
     }
+    sizeMath(tree);
     alignReading();
     for(const n of active){
       n.home=measureBox(n);
@@ -234,7 +244,9 @@ const branches=(()=>{
     updateExtent();
   }
   function updateExtent(){
-    extent=bounds(active.map(boxFor));
+    const routes=connections.plan(active,boxFor);
+    contentExtent=bounds(active.map(boxFor));
+    extent=routes.length?bounds([contentExtent,...routes]):contentExtent;
     minZ=Math.min(.23,fit().z);
   }
   const around=(c,p,z)=>({x:p.x+(c.x-p.x)*z/c.z,y:p.y+(c.y-p.y)*z/c.z,z});
@@ -272,6 +284,8 @@ const branches=(()=>{
     return limit({x:axis(c.x,b.x,b.w,W),y:axis(c.y,b.y,b.h,H),z});
   }
   function readingStart(){
+    // Side routes remain reachable by panning and Fit. Keep the type readable.
+    const extent=contentExtent;
     const z=Math.min(1,(W-30)/extent.w,Math.max(.91,(H-30)/extent.h));
     const target=centred(extent,z);
     if(extent.h*z>H-28){
@@ -294,10 +308,10 @@ const branches=(()=>{
     if(whole.z>=.715||fan)return whole;
     const focusNode=categoryUI.get(current.id);
     const b=focusNode?.visible?boxFor(focusNode):trunk.home;
-    const z=compact?Math.min(1,Math.max(.84,(W-24)/extent.w)):.9;
-    const top=centred(extent,z);
-    if(compact)top.y=18-(extent.y-extent.h/2)*z;
-    if(!compact&&extent.h*z>H-32)top.y=H/2-b.y*z;
+    const z=compact?Math.min(1,Math.max(.84,(W-24)/contentExtent.w)):.9;
+    const top=centred(contentExtent,z);
+    if(compact)top.y=18-(contentExtent.y-contentExtent.h/2)*z;
+    if(!compact&&contentExtent.h*z>H-32)top.y=H/2-b.y*z;
     return contain(top,b);
   }
   const contentKey=()=>JSON.stringify([reading,[...opened],[...expanded],focus]);
@@ -331,7 +345,7 @@ const branches=(()=>{
     const {mark}=record;
     if(same&&record.manual&&mark?.n.visible){
       if(reading){
-        const c=readingStart(),b=boxFor(mark.n);
+        const c=readingStart(),b=boxFor(mark.n),extent=contentExtent;
         if(extent.h*c.z>H-30){
           c.y=clip(H*mark.sy-(b.y+mark.dy*b.h)*c.z,
             H-15-(extent.y+extent.h/2)*c.z,15-(extent.y-extent.h/2)*c.z);
@@ -584,6 +598,7 @@ const branches=(()=>{
     }
     // Compare order is the order of opening, independent of the original branch order.
     for(const n of active)if(n.path)wire(n);
+    connections.paint(more||!!drag);
     if(more)queue();else last=0;
   }
   function zoom(z,p=center(),ms=165){

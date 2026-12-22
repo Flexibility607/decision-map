@@ -13,6 +13,8 @@ SOURCE = Path(__file__).resolve().parent / "decision-map"
 FILES = (
     "SKILL.md", "agents/openai.yaml",
     "assets/branches.js", "assets/decision-map.html", "assets/fullscreen.js", "assets/reader.html",
+    "assets/math.js", "assets/relations.js", "assets/temml/temml.min.js", "assets/temml/temml.css",
+    "assets/temml/LICENSE", "references/study.json",
     "references/data-schema.md", "references/discussion.md", "references/example.json",
     "references/examples.md", "references/interaction.md",
     "scripts/build_map.py", "scripts/self_test.py", "scripts/validate_data.py",

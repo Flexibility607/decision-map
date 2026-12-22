@@ -32,6 +32,7 @@
         <span class="text-small text-muted tabular-nums" aria-live="polite" data-part="open-count"></span>
         <button type="button" class="btn" data-part="read" aria-pressed="false" disabled>并排对读</button>
         <button type="button" class="btn btn-ghost" data-part="fold" hidden>收起详情</button>
+        <button type="button" class="btn btn-ghost" data-part="relations" aria-pressed="true" hidden>关系线</button>
       </div>
       <div class="viz-row" role="group" aria-label="画布缩放">
         <button type="button" class="btn btn-ghost" data-part="minus" aria-label="缩小" aria-keyshortcuts="-">−</button>
@@ -65,6 +66,7 @@
   </section>
 </section>
 <style>
+  __MAP_TEX_STYLE__
   #__MAP_ID__ {container:dm / inline-size;--u:var(--font-size-base);overflow-wrap:anywhere}
   #__MAP_ID__ [hidden] {display:none!important}
   #__MAP_ID__ header {padding-inline-end:min(16%,94px);display:grid;gap:calc(.25 * var(--u))}
@@ -142,7 +144,10 @@
   #__MAP_ID__ .dm-line {display:flex;align-items:center;gap:.33em;min-height:2.16em;padding-inline:.35em;padding-inline-start:var(--check);list-style:none}
   #__MAP_ID__ .dm-line::-webkit-details-marker {display:none}
   #__MAP_ID__ .dm-code {display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:0;bottom:0;width:var(--check);z-index:1}
-  #__MAP_ID__ .dm-id {font-size:calc(.88 * var(--u));color:var(--ink);font-weight:500;margin-inline-end:.34em}
+  #__MAP_ID__ .dm-id {font-size:calc(.86 * var(--u));color:var(--ink);font-weight:600;margin-inline-end:.5em;letter-spacing:.02em;overflow-wrap:anywhere}
+  #__MAP_ID__ .dm-head>span {min-width:0;font-weight:550;line-height:1.48}
+  #__MAP_ID__ .dm-gname {min-width:0;text-align:center}
+  #__MAP_ID__ .dm-gname>span {min-width:0}
   #__MAP_ID__ .dm-tip[data-left]:not([data-open]) .dm-code {left:auto;right:0}
   #__MAP_ID__ .dm-tip[data-left]:not([data-open]) .dm-line {padding-inline:.35em var(--check)}
   #__MAP_ID__ .dm-tip[data-open] .dm-code {left:.45em;top:.48em;bottom:auto;height:2.36em}
@@ -162,7 +167,32 @@
   #__MAP_ID__ .dm-more {padding:.8em 1em .94em;display:grid;gap:.58em;line-height:1.58;overflow-wrap:anywhere}
   #__MAP_ID__ .dm-path {color:var(--ink);line-height:1.38}
   #__MAP_ID__ .dm-pairs {display:grid;gap:.42em;border-top:1px solid var(--border);padding-top:.56em}
-  #__MAP_ID__ .dm-pair {display:grid;grid-template-columns:minmax(4.15em,24%) minmax(0,1fr);column-gap:.68em;align-items:baseline;align-content:start}
+  #__MAP_ID__ .dm-pair {display:grid;grid-template-columns:minmax(4.15em,24%) minmax(0,1fr);column-gap:.68em;align-items:baseline;align-content:start;padding-block:.06em}
+  #__MAP_ID__ :is(.dm-more,.dm-intro,.dm-pairs,.dm-matrix,.dm-pair,.dm-pair>span,.dm-intro>p,.dm-notes,.dm-path,.dm-root>h3) {min-width:0;overflow-wrap:anywhere}
+  #__MAP_ID__ :is(.dm-more,.dm-intro,.dm-pairs,.dm-root) {grid-template-columns:minmax(0,1fr)}
+  #__MAP_ID__ .dm-intro>p {margin:0}
+  #__MAP_ID__ .dm-intro>p:first-of-type {font-weight:500}
+  #__MAP_ID__ .dm-math {font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;
+    font-size:1.14em;display:inline-block;width:max-content;max-width:100%;vertical-align:middle;
+    line-height:normal;font-weight:400;text-indent:0;direction:ltr;white-space:normal;overflow-wrap:normal}
+  #__MAP_ID__ .dm-math math {font-family:inherit;font-size:1em;margin:0;width:max-content;max-width:none;line-height:normal}
+  #__MAP_ID__ .dm-math:not(.dm-wrap) math:not([display="block"]) {display:inline math}
+  #__MAP_ID__ .dm-display {display:block;font-size:1.24em;text-align:center;margin:.45em auto;padding:.18em 0}
+  #__MAP_ID__ .dm-display math {margin:auto;math-style:normal}
+  #__MAP_ID__ .dm-math.dm-wrap math {display:inline-flex;flex-wrap:wrap;max-width:100%;justify-content:center;align-items:baseline}
+  #__MAP_ID__ .dm-math mtext {font-family:inherit}
+  #__MAP_ID__ .dm-pair:has(.dm-display)>span:last-child {grid-column:1/-1}
+  #__MAP_ID__ .dm-comparison-row {min-width:0;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:.45em}
+  #__MAP_ID__ .dm-comparison-row p {margin:.36em 0}
+  #__MAP_ID__ .dm-tex-source {font-family:monospace;font-size:.94em;white-space:pre-wrap;overflow-wrap:anywhere;text-decoration:underline dotted}
+  #__MAP_ID__ .dm-matrix table:has(.dm-math) {width:100%;table-layout:fixed}
+  #__MAP_ID__ .dm-matrix table:has(.dm-math) th:first-child {width:25%;white-space:normal}
+  #__MAP_ID__ .dm-links {--link-color:color-mix(in srgb,var(--viz-series-2) 73%,var(--foreground));pointer-events:none}
+  #__MAP_ID__ .dm-relationship {color:var(--link-color);pointer-events:none}
+  #__MAP_ID__ .dm-route {fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:5 6}
+  #__MAP_ID__ .dm-link-label {font-size:calc(.9 * var(--u));font-weight:550;fill:currentColor;letter-spacing:.02em}
+  #__MAP_ID__ .dm-link-backing {fill:color-mix(in srgb,var(--viz-series-2) 8%,var(--background));
+    stroke:color-mix(in srgb,currentColor 44%,var(--background));stroke-width:1}
   #__MAP_ID__ .dm-pair>span:first-child {color:var(--ink);font-size:.93em}
   #__MAP_ID__ .dm-notes[open]>summary {margin-bottom:.35em}
   #__MAP_ID__ .dm-notes>div {margin-top:.25em}
@@ -173,10 +203,12 @@
   #__MAP_ID__ .dm-between {display:flex;align-items:center;justify-content:space-between;gap:calc(.5 * var(--u));flex-wrap:wrap}
   #__MAP_ID__ .dm-tools {margin-block:.5em}
   @media (prefers-reduced-motion:no-preference) {
+    #__MAP_ID__ .dm-route {animation:__MAP_ID__-flow 1.45s linear infinite}
     #__MAP_ID__ .dm-strand, #__MAP_ID__ .dm-arm, #__MAP_ID__ .dm-group {transition:opacity 150ms,box-shadow 150ms,background-color 150ms}
     #__MAP_ID__ .dm-tip[data-open] .dm-more {animation:__MAP_ID__-unfold 180ms ease-out}
   }
   @keyframes __MAP_ID__-unfold {from {opacity:.15;transform:translateY(-.25em)}}
+  @keyframes __MAP_ID__-flow {to {stroke-dashoffset:-22}}
   @container dm (max-width:559px) {
     #__MAP_ID__ .dm-orbit {height:560px}
     #__MAP_ID__ .dm-tools {justify-content:center}
@@ -205,10 +237,11 @@
   const mapHost=()=>__MAP_DISPLAY_HOST__;
   const criteria=data.criteria||[];
   const part=k=>root.querySelector('[data-part="'+k+'"]');
+  __MAP_MATH__
   const el=(tag,cls,text)=>{
     const n=document.createElement(tag);
     if(cls)n.className=cls;
-    if(text!==undefined)n.textContent=text;
+    if(text!==undefined)appendText(n,text);
     return n;
   };
   const btn=(text,fn,style='btn')=>{
@@ -236,6 +269,7 @@
   }
   index(forest);
   const lookup=new Map(items.map(t=>[t.id,t])), m=data.metric;
+  __MAP_RELATIONS__
   const conflicts=new Map(items.map(t=>[t.id,new Set(t.conflicts||[])]));
   for(const t of items)for(const id of t.conflicts||[])conflicts.get(id).add(t.id);
   const choices=new Set(),opened=new Set(),expanded=new Set();
@@ -281,7 +315,7 @@
     return t.status==='unknown'?'待核实':'';
   }
   const kind=t=>({known:'已有依据',estimate:'估算',unknown:'待核实'})[t.status]||'';
-  const text=(k,s)=>{part(k).textContent=s};
+  const text=(k,s)=>{const n=part(k);n.replaceChildren();appendText(n,s)};
   text('title',data.title);text('subtitle',data.subtitle||'');
   part('subtitle').hidden=!data.subtitle;
   if(data.question){text('question-title',data.question);part('question-title').hidden=false}
@@ -298,7 +332,7 @@
   // Numeric group positions keep the private snapshot small even with four levels and 200 items.
   const stateObj=()=>({v:4,key:data.key,view:current.id,selected:[...choices],opened:[...opened],focus,
     expanded:groups.flatMap((g,i)=>expanded.has(g.id)?[i]:[]),reading,
-    format:format(),compare:part('compare').open,background:part('background').open});
+    format:format(),compare:part('compare').open,background:part('background').open,lines:showLinks});
   function persist(){
     if(saving||typeof mapHost()?.setWidgetState!=='function')return;
     const snapshot={privateContent:stateObj(),modelContent:null};
@@ -324,7 +358,10 @@
   function copyText(){
     const arr=chosen();
     if(!arr.length)return '';
-    if(format()==='main')return arr.map(t=>t.name+'　'+t.brief).join(NL);
+    if(format()==='main')return arr.map(t=>{
+      const prefix=groupPath(itemUI.get(t.id).g).map(g=>g.id).concat(t.id).join(' › ');
+      return prefix+' '+t.name+'　'+t.brief;
+    }).join(NL);
     const header=[data.title,data.question,data.subtitle,data.background,...(data.facts||[])].filter(Boolean);
     const blocks=[[...new Set(header)].join(NL)];
     for(const g of terminals){
@@ -332,13 +369,15 @@
       if(!selected.length)continue;
       const chain=[];
       for(let node=g;node!==forest;node=parents.get(node.id))chain.unshift(node);
-      const heading=chain.map(node=>node.name).join(' / ');
+      const heading=chain.map(node=>node.id+' '+node.name).join(' / ');
       blocks.push([heading,...chain.map(node=>node.note).filter(Boolean)].join(NL));
       for(const t of selected){
         const rows=fieldsFor(t,true).map(([k,v])=>k+'　'+v);
         blocks.push([t.id+' '+t.name,...rows].join(NL));
       }
     }
+    const related=selectedRelationships();
+    if(related.length)blocks.push(['所选关系',...related].join(NL));
     return blocks.join(NL+NL);
   }
   function invalidate(){
@@ -384,7 +423,7 @@
     }
     return table;
   }
-  const condensed=()=>root.clientWidth<500;
+  const condensed=()=>root.clientWidth<560;
   let narrow=condensed();
   function compare(){
     const host=part('comparison');host.replaceChildren();
@@ -395,22 +434,35 @@
     if(arr.some(t=>info(t)))lines.push(['标注',...arr.map(t=>info(t)||'—')]);
     for(const k of dimensions())lines.push([k,...arr.map(t=>attribute(t,k))]);
     if(arr.some(t=>t.impact))lines.push(['影响',...arr.map(t=>t.impact||'—')]);
-    if(arr.length<=(narrow?2:3)){
+    if(narrow&&temml){
+      // At phone widths give each expression the full width of the comparison.
+      for(const [k,...values] of lines){
+        const row=el('div','dm-comparison-row');
+        row.append(el('h3','',k));
+        for(const [i,t] of arr.entries()){
+          const p=el('p');
+          p.append(el('strong','',caption(t)),document.createElement('br'));
+          appendText(p,values[i]);row.append(p);
+        }
+        matrix.append(row);
+      }
+    }else if(arr.length<=(narrow?2:3)){
       matrix.append(comparisonTable(['维度',...arr.map(caption)],lines,true));
     }else{
       for(const [k,...values] of lines)matrix.append(comparisonTable(['选项',k],arr.map((t,i)=>[caption(t),values[i]])));
     }
     host.append(matrix);
+    sizeMath(host);
   }
   const restoredToggles={compare:false,background:false};
   for(const name of ['compare','background']){
     part(name).addEventListener('toggle',event=>{
       if(name==='compare')compare();
+      if(name==='background')sizeMath(part('background'));
       if(shown&&event.isTrusted&&part(name).open!==restoredToggles[name])persist();
       restoredToggles[name]=part(name).open;
     });
   }
-  const short=(s,n)=>[...s].length<=n?s:[...s].slice(0,n-1).join('')+'…';
   const groupPath=g=>{
     const path=[];
     for(let x=g;x!==forest;x=parents.get(x.id))path.unshift(x);
@@ -431,7 +483,7 @@
     if(u.dimension===focus)return;
     u.dimension=focus;
     const {g,t,more}=u,chain=groupPath(g);
-    const path=chain.map(x=>x.name).join(' › ');
+    const path=chain.map(x=>x.id+' '+x.name).join(' › ');
     const intro=el('div','dm-intro');
     intro.append(el('div','dm-path text-small',path));
     more.replaceChildren(intro);
@@ -442,12 +494,16 @@
       if(i<size){
         const p=el('p');
         if(i===0&&t.status)p.append(el('span','dm-path text-small',k+'　'));
-        p.append(document.createTextNode(v));intro.append(p);
+        appendText(p,v);intro.append(p);
       }else{
         const row=el('div','dm-pair');
         if(i<size+keys.length)u.align.push(row);
         row.append(el('span','',k),el('span','',v));pairs.append(row);
       }
+    }
+    for(const relation of relationshipText(t.id)){
+      const row=el('div','dm-pair');
+      row.append(el('span','','关联'),el('span','',relation));pairs.append(row);
     }
     if(pairs.children.length)more.append(pairs);
     const notes=chain.filter(x=>x.note);
@@ -470,11 +526,9 @@
       if(open)fillSheet(u);
       u.det.open=open;
       u.el.toggleAttribute('data-open',open);
-      u.code.textContent=open?id:short(id,5);
+      u.code.textContent=id;
       u.head.setAttribute('aria-label',(open?'收起 ':'展开 ')+id+' '+u.t.name);
       u.head.setAttribute('aria-expanded',String(open));
-      if(!open&&u.code.textContent!==id)u.head.dataset.tooltip=id+' '+u.t.name;
-      else delete u.head.dataset.tooltip;
     }
     for(const [id,a] of categoryUI){
       const open=expanded.has(id);
@@ -517,7 +571,7 @@
     check.addEventListener('click',e=>{if(e.target===check)n.click()});
     const head=el('summary','dm-line cursor-interaction'),title=el('span','dm-head');
     const name=el('span'),code=el('span','dm-id tabular-nums');
-    name.append(code,document.createTextNode(t.name));title.append(name);head.append(title);
+    name.append(code);appendText(name,t.name);title.append(name);head.append(title);
     const more=el('div','dm-more');
     more.id=root.id+'-detail-'+t.id;head.setAttribute('aria-controls',more.id);
     det.append(head,more);line.append(check,det);a.arm.append(line);
@@ -535,7 +589,10 @@
     else if(m&&sum.num&&sum.count===g.all.length&&!conditions(g.all).pairs.length)labelValue=full(sum.total);
     const cap=el('span','',g.id+' · '+labelValue);
     out.append(cap,count);
-    button.append(out,el('span','dm-gname',g.name));
+    const name=el('span','dm-gname');name.append(el('span','',g.name));
+    button.append(out,name);
+    const linked=relationshipText(g.id);
+    if(linked.length)button.setAttribute('aria-description',linked.join('。'));
     row.append(button);arm.append(row);host.append(arm);
     const a={id:g.id,g,parent,el:row,arm,row,button,count,cap};
     categoryUI.set(g.id,a);
@@ -622,6 +679,8 @@
       }
       part('side').checked=usable&&v.v>=2&&v.format==='side';
       part('main').checked=!part('side').checked;
+      showLinks=!usable||v.lines!==false;
+      part('relations').setAttribute('aria-pressed',String(showLinks));
       restoredToggles.compare=usable&&choices.size>=2&&v.compare===true;
       restoredToggles.background=!!data.background&&usable&&v.background===true;
       for(const k of ['compare','background'])part(k).open=restoredToggles[k];
@@ -630,6 +689,11 @@
   }
   __MAP_BRANCHES__
   __MAP_SCREEN__
+  part('relations').addEventListener('click',()=>{
+    showLinks=!showLinks;
+    part('relations').setAttribute('aria-pressed',String(showLinks));
+    branches.layout({resize:true,instant:true});persist();
+  });
   window.addEventListener('openai:set_globals',e=>{
     const globals=e.detail?.globals;
     if(mapHost()&&!saving&&globals&&Object.prototype.hasOwnProperty.call(globals,'widgetState'))restore(globals.widgetState);
@@ -637,13 +701,14 @@
   restore(mapHost()?.widgetState);
   mountScreen();
   const observer=new ResizeObserver(()=>{
+    sizeMath(root);
     if(narrow!==condensed()){
       narrow=condensed();
-      if(part('compare').open&&choices.size===3)compare();
+      if(part('compare').open&&choices.size>=2)compare();
     }
     branches.resize();
   });
   observer.observe(tree);
-  if(document.fonts)document.fonts.ready.then(()=>branches.resize(true));
+  if(document.fonts)document.fonts.ready.then(()=>{sizeMath(root);branches.resize(true)});
 })();
 </script>
